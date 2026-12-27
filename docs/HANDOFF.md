@@ -42,3 +42,11 @@
 ## 法規年度與維護備忘（R130）
 - `LAW_META`: `{ region: 'AT', taxYear: '2025-2026', effectiveFrom: '2026-04-01', reviewDue: '2027-04-01', authority: 'BMJ / Statistik Austria (§§ 16, 16b, 21 MRG, § 17a MakG, 5. MILG)' }`
 - 下次法規更新檢核日：`2027-04-01`（5. MILG / MieWeG 每年 4 月 1 日調整 Richtwerte，2027 年上限 2%）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T17:37:16.101Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/at-miet-kaution（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/at-miet-kaution/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs at-miet-kaution --sync --queue` 投遞至 `webApps` 待合批收錄。
