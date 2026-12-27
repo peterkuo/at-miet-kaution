@@ -1,41 +1,44 @@
 # at-miet-kaution 接手紀錄
 
-## 施工前查核與適用條件
+## 專案定位與發布狀態
+- **專案 Slug**：`at-miet-kaution`（顯示名稱：`AT Rent Kaution & MRG`／奧地利租屋押金與 Bestellerprinzip）
+- **分類與地區標記**：**(A) 類硬法規／硬格式地區限定 App**，`data-region="AT"`（Austria）
+- **當前版本**：**`v001 · Beta`**（`version.js`: `const RELEASE = 'v001';`）
+- **發布狀態**：已完成本機開發、硬防線與獨立評審團 2.1 驗收並完成乾淨本機 `git commit`（無遠端倉），**待 GH 發布員統一建倉、推送、啟用 Pages 與投遞 `directory-queue`**。
 
-- 記錄查核日期、規範摘要、上次差異、適用要求及驗收證據。確認主要裝置、必要硬體、公開範圍、行動輸入、高頻手持、實物參考、Siri、多份安裝及啟動設定。
-- 逐項區分不適用、核准特例、暫緩、未驗收。記錄要求編號、原因、核准依據、限制、替代驗收與重新檢討時機。
+## 硬防線與獨立評審團 2.1 驗收結果（2026-12-27）
+- `node tools/prepare-preview.mjs`：`Preview v001`（`offline.html` 同步生成）
+- `node --test tools/verify.mjs`：**19/19 Pass**（0 skipped；含 `LAW_META`、整數歐分守恆、`Date.UTC()`、`reviewDue` 黃條、18 語 `directory-names.json`、雙語 `[de, en]` 回退、離線白名單、SW 一致性）
+- `node ../webapp-kit/tools/stability-lint.mjs . --strict`：**0 error / 0 warn**
+- `node ../webapp-kit/tools/stability-smoke.mjs .`：**8/8 gates PASS**
+- **獨立唯讀「評審團 2.1」最終評分**：**93 / 100 · PASS（零 P0 / 零 P1）**
+  - 合規底線燈號全綠：R105 / R110 / R099 / R053 / R127 / R130 / R137 全數 Pass。
+  - 實測幾何：桌機 `1280×800` `shRatio = 1.00`（預設）/ `1.02`（違規範例），手機 `390×844` `<header>` 高度 `44px`（≤ 56px）、3 分頁 `shRatio = 1.29 / 1.00 / 1.50`、零水平溢位。
+  - 留待未來 v002／轉正順手打磨的 3 項 P2 建議：
+    1. 桌機違規態 `.right-col` `max-height` 可微調為 `calc(100dvh - 76px)` 消除 20–30px 輕微外層捲軸。
+    2. 手機 `.check-row` / `.sub-details summary` 可微調至 `min-height: 44px`。
+    3. 轉正補齊 18 語時於輸入框 `placeholder` 補充德／英文千分位格式提示。
 
-## 預覽編號
+## 公開清單 18 語系一句話自然簡介草稿（R040）
+- `en`: Audit Austrian rental deposits (3–6 BMM), Bestellerprinzip broker rules, and MRG Richtwert limits offline.
+- `de`: Mietkaution (3–6 BMM), Bestellerprinzip (§ 17a MakG) und MRG-Richtwerte samt BK-Fristen lokal prüfen.
+- `zh-TW`: 奧地利租屋押金 3–6 個月上限、Bestellerprinzip 免仲介費原則與 MRG 基準租金離線檢查工具。
+- `zh-CN`: 奥地利租房押金 3–6 个月上限、Bestellerprinzip 免中介费原则与 MRG 基准租金离线核查工具。
+- `ja`: オーストリアの賃貸敷金（3〜6か月）、仲介手数料原則・MRG基準家賃をオフライン点検。
+- `ko`: 오스트리아 임대 보증금(3~6개월), 중개수수료 면제 원칙 및 MRG 기준 임대료 오프라인 점검기.
+- `es`: Revisa sin conexión fianzas de alquiler (3–6 meses), Bestellerprinzip y límites MRG en Austria.
+- `pt`: Verifique offline caução de aluguel (3–6 meses), Bestellerprinzip e limites MRG na Áustria.
+- `fr`: Vérifiez hors ligne dépôt de garantie (3–6 mois), Bestellerprinzip et plafonds MRG en Autriche.
+- `it`: Controlla offline cauzione (3–6 mesi), Bestellerprinzip e limiti MRG per gli affitti in Austria.
+- `ru`: Офлайн-проверка залога (3–6 мес.), принципа Bestellerprinzip и ставок MRG при аренде в Австрии.
+- `tr`: Avusturya kira depozitosunu (3–6 ay), Bestellerprinzip komisyon kuralını ve MRG sınırlarını çevrimdışı denetleyin.
+- `ar`: فحص تأمين الإيجار (3–6 أشهر) ومبدأ عدم دفع الوسيط وحدود MRG في النمسا دون إنترنت.
+- `hi`: ऑस्ट्रिया किराया जमानत (3–6 माह), ब्रोकर शुल्क छूट (Bestellerprinzip) और MRG सीमा ऑफ़लाइन जांचें।
+- `bn`: অস্ট্রিয়ায় ভাড়া জামানত (৩–৬ মাস), ব্রোকার ফি নিয়ম ও MRG সীমা অফলাইনে যাচাই করুন।
+- `id`: Cek deposit sewa Austria (3–6 bulan), aturan komisi Bestellerprinzip, dan batas MRG secara luring.
+- `vi`: Kiểm tra ngoại tuyến tiền cọc thuê (3–6 tháng), nguyên tắc miễn phí môi giới và trần giá thuê MRG tại Áo.
+- `th`: ตรวจสอบเงินมัดจำเช่า (3–6 เดือน) กฎค่านายหน้า Bestellerprinzip และเพดาน MRG ในออสเตรียแบบออฟไลน์
 
-使用 node tools/prepare-preview.mjs 預先編號並重建離線檔，記錄正式版與本輪預覽號。反覆預覽、提交、重試及發布均沿用本輪號碼。
-
-## 歷史版本
-
-- 「？」→「歷史版本」按需讀取 history/index.json。先列最近三個較舊版本，可展開全部。開啟另分頁並只傳語言，下載相同的固定 HTML。各版本儲存鍵分開，不替換目前頁面或安裝版本，不快取整套歷史檔。
-- 發布前確認前次遠端提交對應成功發布的版本。tools/publish.mjs 在確認預覽號後以 tools/history.mjs 擷取該提交的 offline.html、版號與原始授權。首版空清單，往後只補缺版。回補前逐版核對推送或部署紀錄、授權及儲存方式。重大風險版列入 tools/blocked-versions.json，移除索引項目和對應檔案並驗證。
-
-## 正式站瀏覽統計
-
-- 使用 taione 的 GoatCounter，限定正式站 /at-miet-kaution/ 及其 index.html。線上頂層頁面可見時只計一次，僅傳固定路徑、固定標題及隨機防快取值。不載入第三方統計腳本。此設定取代先前統計相關紀錄，搜尋驗證維持原狀。
-- 執行 node --test tools/verify.mjs 檢查私人參數隔離及離線、預覽、其他路徑不計數。發布時另核對正式請求，後台收件須獨立確認。
-
-## 共用測試清單
-
-依 webapp-kit 的 publishing.md 把 at-miet-kaution 登記到所有 App 共用的 webApps.html。測試及發布後刷新該列，確認 Local 和 GitHub Pages 連結及版本。此處記錄是否已同步，私人網路位址只留在本機。
-
-## GitHub 公開目錄與頂端驗收
-
-- 填妥並核對 tools/directory-names.json 的 18 語系當地名稱，繁簡中文均須含中文。記錄各語系顯示與搜尋驗收。發布後記錄自動登錄結果、正式連結、目錄版號與 README 來源連結。只登錄公開網站，清單本身不自列。
-- 記錄重要控制項相對安全區的額外間距、手機和平板直橫向瀏覽器與主畫面頂端清晰度。分開記錄模擬與實機結果。
-
-## 專案狀態
-
-- 依 design.md 記錄螢幕鍵盤遮擋與捲動的實機結果、模擬結果及待測項目。以電腦和實體鍵盤為主時，記錄另行確認的行動輸入範圍。
-
-- 擬真工具記錄參考來源、機型與使用場景，分開記錄實物行為、經確認的數位延伸、調整原因及待討論事項。
-
-- 初始狀態為本機計數器示範。接下來實作真正的產品、各語系、正式圖示、功能測試與公開說明。
-- 執行指令見 README.md。主畫面圖示由 tools/icons.mjs 首次產生，後續切勿覆蓋自訂圖示。offline.html 由建置工具產生，須與來源一起提交。
-- GitHub 擁有者、可見性、Pages 網址、英文 About、SEO、網站地圖、GoatCounter、Google 驗證均待該產品確認。不要沿用其他網站的帳號、憑證或驗證碼。
-- 記錄使用者決策、共用規則變更、已執行的自動測試、模擬、實機驗證與待辦。依已確認的裝置與功能範圍驗收 iOS、iPadOS、Android、桌面、主畫面啟動、單檔下載及斷網重開。
-- 分別記錄瀏覽器每次開啟自動查版、獨立安裝版問號手動更新、快取隔離、單檔不更新、離線、失敗回復和各語系說明的驗收結果。不可在使用中強制重載。
+## 法規年度與維護備忘（R130）
+- `LAW_META`: `{ region: 'AT', taxYear: '2025-2026', effectiveFrom: '2026-04-01', reviewDue: '2027-04-01', authority: 'BMJ / Statistik Austria (§§ 16, 16b, 21 MRG, § 17a MakG, 5. MILG)' }`
+- 下次法規更新檢核日：`2027-04-01`（5. MILG / MieWeG 每年 4 月 1 日調整 Richtwerte，2027 年上限 2%）。

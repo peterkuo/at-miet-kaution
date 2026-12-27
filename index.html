@@ -1,15 +1,15 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-region="AT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
   <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="at-miet-kaution — a simple offline counter for phones, tablets and desktops.">
+  <meta name="description" content="Austria tenancy audit &amp; calculator: 3–6 month Kaution rules (§ 16b MRG), Bestellerprinzip (§ 17a MakG), and MRG Richtwertmiete / Betriebskosten (§§ 16, 21 MRG). 100% local &amp; offline.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="at-miet-kaution">
-  <meta property="og:description" content="at-miet-kaution — a simple offline counter for phones, tablets and desktops.">
-  <title>at-miet-kaution</title>
+  <meta property="og:title" content="AT Rent Kaution &amp; MRG">
+  <meta property="og:description" content="Austria tenancy checklist: 3–6 month Kaution rules, Bestellerprinzip (landlord pays broker), and MRG Richtwertmiete / Betriebskosten audit.">
+  <title>AT Rent Kaution &amp; MRG</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,19 +25,284 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">at-miet-kaution</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="no-print">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-title-row">
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+          <strong data-text="appTitle">AT Rent Kaution &amp; MRG</strong>
+          <span class="region-pill" dir="ltr">AT</span>
+        </div>
+        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+      </div>
+      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <aside id="lawReviewBanner" class="review-banner" role="status" hidden>
+      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v5M12 16.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <span data-text="reviewDueBanner"></span>
+    </aside>
+
+    <div id="mobileVerdictStrip" class="mobile-strip" aria-live="polite">
+      <div class="strip-left">
+        <span class="strip-label" data-text="kpiGrossRent">Gross Monthly Rent</span>
+        <strong id="stripGross" class="num" dir="ltr">0,00 €</strong>
+      </div>
+      <div class="strip-right">
+        <span id="stripKaution" class="strip-bmm num" dir="ltr">0.00 BMM</span>
+        <span id="stripStatus" class="status-pill is-ok" data-text="statusOk">Compliant</span>
+      </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Audit Sections">
+      <button id="tabKaution" type="button" role="tab" aria-selected="true" aria-controls="panelKaution" data-text="tabKaution">Deposit &amp; Broker</button>
+      <button id="tabMrg" type="button" role="tab" aria-selected="false" aria-controls="panelMrg" data-text="tabMrg">MRG &amp; Operating</button>
+      <button id="tabReport" type="button" role="tab" aria-selected="false" aria-controls="panelReport" data-text="tabReport">Audit &amp; Report</button>
+    </nav>
+
+    <div class="workspace">
+      <div class="left-col">
+        <section id="panelKaution" class="panel is-active" aria-labelledby="tabKaution">
+          <div class="card">
+            <div class="card-head">
+              <h1 class="card-title" data-text="secRentKaution">1. Rent &amp; Kaution (§ 16b MRG)</h1>
+              <span class="region-note" data-text="regionTag">Austria Only</span>
+            </div>
+
+            <div class="grid-2">
+              <label class="field">
+                <span data-text="netRentLabel">Net Rent (Hauptmietzins, €)</span>
+                <input id="netRentEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="320,00">
+              </label>
+              <label class="field">
+                <span data-text="bkLabel">Operating Costs (BK Netto, €)</span>
+                <input id="bkEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="165,00">
+              </label>
+              <label class="field">
+                <span data-text="kautionDemandedLabel">Demanded Kaution (€)</span>
+                <input id="kautionDemandedEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="1500,00">
+              </label>
+              <div class="field">
+                <span class="field-lbl" data-text="vatRateLabel">Residential VAT</span>
+                <div class="seg-group" role="group" aria-label="Residential VAT">
+                  <button id="vat10Btn" type="button" class="seg-btn" aria-pressed="true" data-text="vat10">10% Standard</button>
+                  <button id="vat0Btn" type="button" class="seg-btn" aria-pressed="false" data-text="vat0">0% Small Landlord</button>
+                </div>
+              </div>
+            </div>
+
+            <label class="check-row">
+              <input id="hasSeparateAccount" type="checkbox" checked>
+              <span data-text="separateAccountLabel">Interest-bearing separate escrow (§ 16b MRG)</span>
+            </label>
+
+            <details class="sub-details">
+              <summary data-text="extraRentDetails">Optional: Heating / Hot Water (20% VAT)</summary>
+              <div class="grid-1">
+                <label class="field">
+                  <span data-text="heatingLabel">Heating / Hot Water (Netto, €)</span>
+                  <input id="heatingEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0,00">
+                </label>
+              </div>
+            </details>
+          </div>
+
+          <div class="card">
+            <h2 class="card-subtitle" data-text="secBroker">2. Bestellerprinzip (§ 17a MakG)</h2>
+            <div class="grid-2">
+              <div class="field span-2">
+                <span class="field-lbl" data-text="whoOrderedLabel">Who engaged the broker first?</span>
+                <div class="seg-group" role="group" aria-label="Broker client">
+                  <button id="orderLandlordBtn" type="button" class="seg-btn" aria-pressed="true" data-text="orderedLandlord">Landlord / Listing</button>
+                  <button id="orderTenantBtn" type="button" class="seg-btn" aria-pressed="false" data-text="orderedTenant">Tenant search mandate</button>
+                </div>
+              </div>
+              <label class="field">
+                <span data-text="brokerDemandedLabel">Broker Fee Charged to Tenant (€)</span>
+                <input id="brokerDemandedEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0,00">
+              </label>
+              <div class="field">
+                <span class="field-lbl" data-text="leaseTermLabel">Lease Term (IMV § 20 Cap)</span>
+                <div class="seg-group" role="group" aria-label="Lease term cap">
+                  <button id="termUpTo3yBtn" type="button" class="seg-btn" aria-pressed="true" data-text="termUpTo3y">≤ 3 yrs (1 mo.)</button>
+                  <button id="termOver3yBtn" type="button" class="seg-btn" aria-pressed="false" data-text="termOver3y">&gt; 3 yrs (2 mo.)</button>
+                </div>
+              </div>
+            </div>
+            <div class="check-stack">
+              <label class="check-row">
+                <input id="wasAdvertised" type="checkbox" checked>
+                <span data-text="wasAdvertisedLabel">Property was publicly or privately advertised</span>
+              </label>
+              <label class="check-row">
+                <input id="economicTie" type="checkbox">
+                <span data-text="economicTieLabel">Broker &amp; landlord economically linked</span>
+              </label>
+            </div>
+          </div>
+        </section>
+
+        <section id="panelMrg" class="panel" aria-labelledby="tabMrg">
+          <div class="card">
+            <h2 class="card-subtitle" data-text="secMrg">3. MRG Richtwert &amp; Operating Costs</h2>
+            <div class="grid-2">
+              <div class="field span-2">
+                <span class="field-lbl" data-text="mrgScopeLabel">MRG Application Scope</span>
+                <div class="seg-group" role="group" aria-label="MRG Scope">
+                  <button id="scopeVollBtn" type="button" class="seg-btn" aria-pressed="true" data-text="scopeVoll">Full MRG (Altbau &lt; 1945)</button>
+                  <button id="scopeTeilBtn" type="button" class="seg-btn" aria-pressed="false" data-text="scopeTeil">Partial / Free Rent (Neubau)</button>
+                </div>
+              </div>
+              <label class="field">
+                <span data-text="bundeslandLabel">Federal State (Bundesland)</span>
+                <select id="bundesland">
+                  <option value="W">Wien</option>
+                  <option value="B">Burgenland</option>
+                  <option value="K">Kärnten</option>
+                  <option value="NOE">Niederösterreich</option>
+                  <option value="OOE">Oberösterreich</option>
+                  <option value="S">Salzburg</option>
+                  <option value="ST">Steiermark</option>
+                  <option value="T">Tirol</option>
+                  <option value="V">Vorarlberg</option>
+                </select>
+              </label>
+              <label class="field">
+                <span data-text="periodLabel">Richtwert Period (5. MILG)</span>
+                <select id="richtwertPeriod">
+                  <option value="2026_04" data-text="period2026">From 01.04.2026 (1% Cap)</option>
+                  <option value="2023_04" data-text="period2023">01.04.2023 – 31.03.2026</option>
+                </select>
+              </label>
+              <label class="field">
+                <span data-text="areaSqmLabel">Usable Area (Nutzfläche, m²)</span>
+                <input id="areaSqm" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="65">
+              </label>
+              <div class="field check-align">
+                <label class="check-row">
+                  <input id="isFixedTerm" type="checkbox" checked>
+                  <span data-text="fixedTermDiscountLabel">Fixed-term lease (−25% § 16 Abs 7 MRG)</span>
+                </label>
+              </div>
+            </div>
+
+            <details class="sub-details">
+              <summary data-text="extraMrgDetails">Optional: Adjustments &amp; § 21 MRG BK Audit</summary>
+              <div class="grid-2">
+                <label class="field">
+                  <span data-text="adjLabel">Location / Feature Adj. (€/m²)</span>
+                  <input id="adjEurPerSqm" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0,00">
+                </label>
+                <label class="field">
+                  <span data-text="bkYearLabel">BK Billing Year</span>
+                  <input id="bkYear" type="number" min="2018" max="2035" step="1" size="1" dir="ltr" value="2025">
+                </label>
+                <label class="field">
+                  <span data-text="bkBilledLabel">Billed Annual BK (€)</span>
+                  <input id="bkBilledEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="1980,00">
+                </label>
+                <label class="field">
+                  <span data-text="bkPrepaidLabel">Prepaid Annual BK (€)</span>
+                  <input id="bkPrepaidEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="1980,00">
+                </label>
+              </div>
+            </details>
+          </div>
+        </section>
+      </div>
+
+      <div class="right-col">
+        <section id="panelReport" class="panel report-panel" aria-labelledby="tabReport">
+          <div class="card hero-card" aria-live="polite">
+            <div class="hero-head">
+              <h2 class="card-subtitle" data-text="verdictTitle">Tenancy Audit Result</h2>
+              <span id="verdictBadge" class="status-pill is-ok" data-text="statusOk">Compliant</span>
+            </div>
+
+            <div class="kpi-grid">
+              <div class="kpi-cell">
+                <span class="kpi-lbl" data-text="kpiGrossRent">Gross Monthly Rent</span>
+                <strong id="kpiGrossVal" class="num" dir="ltr">0,00 €</strong>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-lbl" data-text="kpiKaution">Kaution Ratio</span>
+                <strong id="kpiKautionVal" class="num" dir="ltr">0.00 BMM</strong>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-lbl" data-text="kpiBroker">Legal Broker Max</span>
+                <strong id="kpiBrokerVal" class="num" dir="ltr">0,00 €</strong>
+              </div>
+              <div class="kpi-cell">
+                <span class="kpi-lbl" data-text="kpiRichtwert">Richtwert Limit</span>
+                <strong id="kpiRichtwertVal" class="num" dir="ltr">0,00 €</strong>
+              </div>
+            </div>
+
+            <ul class="audit-lines">
+              <li id="auditKautionRow" class="audit-row is-ok">
+                <span class="audit-dot" aria-hidden="true"></span>
+                <span id="auditKautionText"></span>
+              </li>
+              <li id="auditBrokerRow" class="audit-row is-ok">
+                <span class="audit-dot" aria-hidden="true"></span>
+                <span id="auditBrokerText"></span>
+              </li>
+              <li id="auditMrgRow" class="audit-row is-ok">
+                <span class="audit-dot" aria-hidden="true"></span>
+                <span id="auditMrgText"></span>
+              </li>
+              <li id="auditBkRow" class="audit-row is-muted">
+                <span class="audit-dot" aria-hidden="true"></span>
+                <span id="auditBkText"></span>
+              </li>
+            </ul>
+
+            <div class="action-bar">
+              <button id="loadSampleBtn" type="button" class="btn-primary" data-text="loadSampleBtn">Load Violation Sample</button>
+              <button id="printBtn" type="button" class="btn-secondary" data-text="printBtn">Print A4 Audit</button>
+              <button id="csvBtn" type="button" class="btn-ghost" data-text="csvBtn">Export CSV</button>
+              <button id="resetBtn" type="button" class="btn-ghost-danger" data-text="resetBtn">Reset</button>
+            </div>
+          </div>
+
+          <div class="card checklist-card">
+            <div class="hero-head">
+              <h2 class="card-subtitle" data-text="checklistTitle">6-Point Tenancy Checklist</h2>
+              <span id="checklistScore" class="score-pill num" dir="ltr">0 / 6</span>
+            </div>
+            <div class="check-stack">
+              <label class="check-row"><input id="chkDepositReceipt" type="checkbox"><span data-text="chkDepositReceipt"></span></label>
+              <label class="check-row"><input id="chkMoveInPhotos" type="checkbox"><span data-text="chkMoveInPhotos"></span></label>
+              <label class="check-row"><input id="chkBrokerDoc" type="checkbox"><span data-text="chkBrokerDoc"></span></label>
+              <label class="check-row"><input id="chkEnergyCert" type="checkbox"><span data-text="chkEnergyCert"></span></label>
+              <label class="check-row"><input id="chkWrittenFixedTerm" type="checkbox"><span data-text="chkWrittenFixedTerm"></span></label>
+              <label class="check-row"><input id="chkBkReceipts" type="checkbox"><span data-text="chkBkReceipts"></span></label>
+            </div>
+          </div>
+
+          <p class="disclaimer" data-text="disclaimer"></p>
+        </section>
+      </div>
+    </div>
   </main>
+
+  <section id="printSheet" class="print-only" aria-hidden="true">
+    <div class="print-header">
+      <h1 data-text="printTitle">Austria Tenancy Audit Report</h1>
+      <p data-text="printMeta"></p>
+    </div>
+    <table class="print-table">
+      <tbody id="printTableBody"></tbody>
+    </table>
+    <div class="print-checks">
+      <h2 data-text="checklistTitle">Checklist</h2>
+      <ul id="printChecklist"></ul>
+    </div>
+    <p class="print-disclaimer" data-text="disclaimer"></p>
+  </section>
+
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
@@ -47,6 +313,11 @@
       <select id="language" aria-label="Language"></select>
     </div>
     <button id="share" type="button" data-text="share">Share</button>
+    <section class="help-law">
+      <h3 data-text="helpLawTitle">Legal Basis &amp; Disclaimer (Austria)</h3>
+      <p data-text="disclaimer"></p>
+      <p id="lawMetaLine" class="law-meta-line" dir="ltr"></p>
+    </section>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>
@@ -77,6 +348,10 @@
       </div>
     </footer>
   </dialog>
-  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undoBtn">Undo</button>
+  </div>
 </body>
 </html>
