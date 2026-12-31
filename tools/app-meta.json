@@ -1,0 +1,72 @@
+{
+  "slug": "at-miet-kaution",
+  "region": "AT",
+  "modelFamily": "M12",
+  "defaultLang": "de",
+  "themeColor": "#b91c1c",
+  "bgColor": "#f6f4ef",
+  "displayNameEn": "AT Rent Kaution & MRG § 16b Calculator (2026)",
+  "displayNameZh": "奧地利租屋押金與 MRG § 16b 試算 (2026)",
+  "shortName": "AT Mietkaution",
+  "descriptionEn": "Calculate Austria residential rental deposit (Mietkaution, MRG § 16b) offline: OGH 6× gross monthly rent cap, mandatory interest-bearing escrow accrual less 25% KESt, and €0 normal-wear deduction guard.",
+  "langs": ["de", "en", "zh-TW"],
+  "presets": {
+    "standard3m": {
+      "grossMonthlyRentEur": "1000.00",
+      "depositEur": "3000.00",
+      "annualInterestRatePct": "2.00",
+      "yearsHeld": "1.00",
+      "claimedDeductionEur": "0.00",
+      "deductionType": "none"
+    },
+    "excessCap": {
+      "grossMonthlyRentEur": "1200.00",
+      "depositEur": "8000.00",
+      "annualInterestRatePct": "1.50",
+      "yearsHeld": "2.00",
+      "claimedDeductionEur": "0.00",
+      "deductionType": "none"
+    },
+    "normalWear": {
+      "grossMonthlyRentEur": "1000.00",
+      "depositEur": "3000.00",
+      "annualInterestRatePct": "2.00",
+      "yearsHeld": "3.00",
+      "claimedDeductionEur": "450.00",
+      "deductionType": "normal_wear"
+    },
+    "validDamage": {
+      "grossMonthlyRentEur": "1500.00",
+      "depositEur": "4500.00",
+      "annualInterestRatePct": "2.50",
+      "yearsHeld": "4.00",
+      "claimedDeductionEur": "600.00",
+      "deductionType": "beyond_normal_wear"
+    }
+  },
+  "directoryNames": {
+    "en": "AT Rent Kaution & MRG (Austria)",
+    "zh-TW": "奧地利租屋押金與 MRG 試算",
+    "zh-CN": "奥地利租房押金与 MRG 测算",
+    "ja": "オーストリア賃貸敷金・MRG点検",
+    "ko": "오스트리아 임대 보증금·MRG 점검",
+    "es": "Fianza y MRG Alquiler (Austria)",
+    "pt": "Caução e MRG Aluguel (Áustria)",
+    "fr": "Dépôt garantie & MRG (Autriche)",
+    "de": "Mietkaution & MRG Check (AT)",
+    "it": "Cauzione e MRG Affitto (Austria)",
+    "ru": "Залог и MRG аренды (Австрия)",
+    "tr": "Avusturya Kira Depozito ve MRG",
+    "ar": "فحص تأمين الإيجار وMRG (النمسا)",
+    "hi": "ऑस्ट्रिया किराया जमानत व MRG",
+    "bn": "অস্ট্রিয়া ভাড়া জামানত ও MRG",
+    "id": "Cek Deposit Sewa & MRG (Austria)",
+    "vi": "Kiểm tra cọc thuê & MRG (Áo)",
+    "th": "ตรวจมัดจำเช่าและ MRG (ออสเตรีย)"
+  },
+  "lawScopeZh": "奧地利《租賃法》MRG § 16b 租屋押金（OGH 6 倍毛月租上限、強制計息信託與 25% KESt 資本利得稅、正常使用耗損 €0 扣款保護）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "奧地利租屋押金 MRG § 16b（6 倍上限、利息與 25% KESt、正常耗損檢核）2026 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（預估退還總額、法定 6 倍上限、稅後淨利息）與完整明細",
+  "phoneReasonZh": "行動裝置快速查核奧地利租屋押金上限、信託利息（扣 25% KESt）與退租扣款合法性",
+  "desktopReasonZh": "桌面瀏覽器核對奧地利 MRG § 16b 條文、押金本息退還明細與 A4 列印存檔"
+}

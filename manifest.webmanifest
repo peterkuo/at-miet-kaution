@@ -1,22 +1,29 @@
 {
-  "name": "AT Rent Kaution & MRG",
-  "short_name": "AT Kaution & MRG",
-  "lang": "en",
-  "start_url": "./",
+  "name": "AT Rent Kaution & MRG § 16b Calculator (2026)",
+  "short_name": "AT Mietkaution",
+  "description": "Calculate Austria residential rental deposit (Mietkaution, MRG § 16b) offline: OGH 6× gross monthly rent cap, mandatory interest-bearing escrow accrual less 25% KESt, and €0 normal-wear deduction guard.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f6f4ef",
+  "theme_color": "#b91c1c",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

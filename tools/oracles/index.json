@@ -1,0 +1,1253 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "at-miet-kaution",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "3,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "30000000",
+      "extra": [
+        [
+          "0",
+          0
+        ],
+        [
+          "3000",
+          300000
+        ],
+        [
+          "3000.00",
+          300000
+        ],
+        [
+          "1250.50",
+          125050
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "3000.123",
+          null
+        ]
+      ],
+      "basis": "AT-EUR-KAUTION: Strict non-negative EUR amount parser (0.00..300000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "grossMonthlyRentField": {
+        "field": "grossMonthlyRentEur",
+        "outputId": "maxDepositCapEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1500.00",
+          900000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0.00",
+            null
+          ],
+          [
+            "-100.00",
+            null
+          ],
+          [
+            "50000.01",
+            null
+          ],
+          [
+            "1,000.00",
+            null
+          ],
+          [
+            "1000.123",
+            null
+          ]
+        ],
+        "basis": "Gross monthly rent (Bruttomonatsmiete) in EUR (0.01..50000.00, ungrouped, <=2dp)"
+      },
+      "depositField": {
+        "field": "depositEur",
+        "outputId": "unlawfulExcessEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "7000.00",
+          100000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "300000.01",
+            null
+          ],
+          [
+            "3,000.00",
+            null
+          ],
+          [
+            "3000.123",
+            null
+          ]
+        ],
+        "basis": "Deposit demanded or held in EUR (0.00..300000.00, ungrouped, <=2dp)"
+      },
+      "annualInterestRateField": {
+        "field": "annualInterestRatePct",
+        "outputId": "netInterestEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "4.00",
+          9000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.50",
+            null
+          ],
+          [
+            "20.01",
+            null
+          ],
+          [
+            "2.123",
+            null
+          ]
+        ],
+        "basis": "Annual savings interest rate (%) for § 16b MRG escrow (0.00..20.00, <=2dp)"
+      },
+      "yearsHeldField": {
+        "field": "yearsHeld",
+        "outputId": "netInterestEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2.00",
+          9000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "50.01",
+            null
+          ],
+          [
+            "1.123",
+            null
+          ]
+        ],
+        "basis": "Years deposit held in separated interest-bearing escrow (0.00..50.00, <=2dp)"
+      },
+      "claimedDeductionField": {
+        "field": "claimedDeductionEur",
+        "outputId": "refundTotalEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "500.00",
+          304500
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "300000.01",
+            null
+          ],
+          [
+            "500.123",
+            null
+          ]
+        ],
+        "basis": "Landlord claimed deduction in EUR (0.00..300000.00, ungrouped, <=2dp)"
+      },
+      "deductionTypeField": {
+        "field": "deductionType",
+        "outputId": "validDeductionEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "normal_wear",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "paint_fee",
+            null
+          ],
+          [
+            "cleaning",
+            null
+          ]
+        ],
+        "basis": "Deduction classification enum (none / normal_wear / beyond_normal_wear)"
+      }
+    },
+    "boundaries": {
+      "oghSixMonthCapCliff": {
+        "field": "depositEur",
+        "outputId": "unlawfulExcessEur",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "5999.99",
+          0
+        ],
+        "at": [
+          "6000.00",
+          0
+        ],
+        "after": [
+          "6000.01",
+          1
+        ],
+        "basis": "OGH 6-month gross rent cap on €1,000/mo rent: <=€6,000.00 lawful (€0 excess); €6,000.01 -> €0.01 unlawful excess"
+      },
+      "kestRoundingCliff": {
+        "field": "depositEur",
+        "outputId": "netInterestEur",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "1.00",
+          2
+        ],
+        "at": [
+          "1.50",
+          2
+        ],
+        "after": [
+          "2.00",
+          3
+        ],
+        "basis": "25% KESt HALF_UP boundary at 2% x 1yr: €1.00->€0.02 gross->€0.02 net (1.5c); €1.50->€0.03 gross->€0.02 net (2.25c); €2.00->€0.04 gross->€0.03 net"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "typicalDepositEur": 300000,
+        "maxDepositCapEur": 600000,
+        "depositMonthsBps": 300,
+        "unlawfulExcessEur": 0,
+        "exceedsOghCap": false,
+        "grossInterestEur": 6000,
+        "kestTaxEur": 1500,
+        "netInterestEur": 4500,
+        "normalWearDeductionEur": 0,
+        "validDeductionEur": 0,
+        "disallowedDeductionEur": 0,
+        "refundTotalEur": 304500
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1 & 3 (Default): €1,000 rent, €3,000 deposit @ 2% x 1yr -> €60 gross, €15 KESt, €45 net, €3,045 refund — 3x=3000, 6x=6000; 3000*2%*1=60; 60*0.75=45 net, 15 KESt; 3000+45=3045"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1200.00",
+        "depositEur": "8000.00",
+        "annualInterestRatePct": "0.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "typicalDepositEur": 360000,
+        "maxDepositCapEur": 720000,
+        "depositMonthsBps": 667,
+        "unlawfulExcessEur": 80000,
+        "exceedsOghCap": true,
+        "grossInterestEur": 0,
+        "kestTaxEur": 0,
+        "netInterestEur": 0,
+        "refundTotalEur": 800000
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: €1,200 rent, €8,000 deposit > €7,200 cap -> €800.00 unlawful excess — 6*1200=7200; 8000-7200=800 excess; 8000/1200=6.67 BMM"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1500.00",
+        "depositEur": "4500.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "typicalDepositEur": 450000,
+        "maxDepositCapEur": 900000,
+        "depositMonthsBps": 300,
+        "unlawfulExcessEur": 0,
+        "exceedsOghCap": false,
+        "grossInterestEur": 9000,
+        "kestTaxEur": 2250,
+        "netInterestEur": 6750,
+        "refundTotalEur": 456750
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: €1,500 rent -> OGH 6x cap €9,000, 3x typical €4,500 — 6*1500=9000; 4500*2%*1=90; 90*0.75=67.50 net; 4500+67.50=4567.50"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "450.00",
+        "deductionType": "normal_wear"
+      },
+      "expected": {
+        "normalWearDeductionEur": 0,
+        "validDeductionEur": 0,
+        "disallowedDeductionEur": 45000,
+        "netInterestEur": 4500,
+        "refundTotalEur": 304500
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: Normal wear €450 claimed -> €0 statutory deduction, €450 disallowed, full €3,045 refund — Normal wear = €0 deductible; €450 disallowed; full refund €3,045.00"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "6000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "maxDepositCapEur": 600000,
+        "depositMonthsBps": 600,
+        "unlawfulExcessEur": 0,
+        "exceedsOghCap": false,
+        "grossInterestEur": 12000,
+        "kestTaxEur": 3000,
+        "netInterestEur": 9000,
+        "refundTotalEur": 609000
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "OGH CAP CLIFF: exact 6.00x (€6,000 on €1,000 rent) -> €0 excess, exceedsOghCap=false — 6000==6000 cap -> €0 excess; 6000*2%=120 gross, 90 net, 6090 refund"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "6000.01",
+        "annualInterestRatePct": "0.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "maxDepositCapEur": 600000,
+        "depositMonthsBps": 600,
+        "unlawfulExcessEur": 1,
+        "exceedsOghCap": true,
+        "refundTotalEur": 600001
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "OGH CAP CLIFF: €6,000.01 on €1,000 rent -> €0.01 excess, exceedsOghCap=true — 6000.01 - 6000.00 = €0.01 unlawful excess"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "5999.99",
+        "annualInterestRatePct": "0.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "maxDepositCapEur": 600000,
+        "depositMonthsBps": 600,
+        "unlawfulExcessEur": 0,
+        "exceedsOghCap": false,
+        "refundTotalEur": 599999
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "OGH CAP CLIFF: €5,999.99 on €1,000 rent -> €0 excess, exceedsOghCap=false — 5999.99 < 6000.00 -> €0 excess"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1200.00",
+        "depositEur": "8000.00",
+        "annualInterestRatePct": "1.50",
+        "yearsHeld": "2.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "maxDepositCapEur": 720000,
+        "unlawfulExcessEur": 80000,
+        "exceedsOghCap": true,
+        "grossInterestEur": 24000,
+        "kestTaxEur": 6000,
+        "netInterestEur": 18000,
+        "refundTotalEur": 818000
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Preset excessCap: €1,200 rent, €8,000 deposit @ 1.50% x 2yr -> €240 gross, €60 KESt, €180 net, €8,180 refund — 8000*1.5%*2=240 gross; 240*0.75=180 net; 8000+180=8180"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "3.00",
+        "claimedDeductionEur": "450.00",
+        "deductionType": "normal_wear"
+      },
+      "expected": {
+        "grossInterestEur": 18000,
+        "kestTaxEur": 4500,
+        "netInterestEur": 13500,
+        "normalWearDeductionEur": 0,
+        "validDeductionEur": 0,
+        "disallowedDeductionEur": 45000,
+        "refundTotalEur": 313500
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Preset normalWear: €1,000 rent, €3,000 deposit @ 2% x 3yr, €450 normal wear -> €135 net, €3,135 refund — 3000*2%*3=180 gross; 180*0.75=135 net; normal wear disallowed; 3000+135=3135"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1500.00",
+        "depositEur": "4500.00",
+        "annualInterestRatePct": "2.50",
+        "yearsHeld": "4.00",
+        "claimedDeductionEur": "600.00",
+        "deductionType": "beyond_normal_wear"
+      },
+      "expected": {
+        "maxDepositCapEur": 900000,
+        "grossInterestEur": 45000,
+        "kestTaxEur": 11250,
+        "netInterestEur": 33750,
+        "normalWearDeductionEur": 0,
+        "validDeductionEur": 60000,
+        "disallowedDeductionEur": 0,
+        "refundTotalEur": 423750
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Preset validDamage: €1,500 rent, €4,500 deposit @ 2.5% x 4yr, €600 damage -> €337.50 net, €4,237.50 refund — 4500*2.5%*4=450 gross; 337.50 net; 4500+337.50-600=4237.50"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "5000.00",
+        "deductionType": "beyond_normal_wear"
+      },
+      "expected": {
+        "netInterestEur": 4500,
+        "validDeductionEur": 304500,
+        "disallowedDeductionEur": 0,
+        "refundTotalEur": 0
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Valid damage exceeding deposit+netInterest -> capped at €3,045.00, refund floors at €0.00 — min(5000, 3045)=3045 valid deduction; refund=0"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "3045.00",
+        "deductionType": "beyond_normal_wear"
+      },
+      "expected": {
+        "netInterestEur": 4500,
+        "validDeductionEur": 304500,
+        "disallowedDeductionEur": 0,
+        "refundTotalEur": 0
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Valid damage exact equal to deposit+netInterest (€3,045.00) -> refund €0.00 — 3045-3045=0"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.01",
+        "deductionType": "beyond_normal_wear"
+      },
+      "expected": {
+        "validDeductionEur": 1,
+        "disallowedDeductionEur": 0,
+        "refundTotalEur": 304499
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Valid damage €0.01 -> refund €3,044.99 — 3045.00 - 0.01 = 3044.99"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "500.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "normalWearDeductionEur": 0,
+        "validDeductionEur": 0,
+        "disallowedDeductionEur": 0,
+        "refundTotalEur": 304500
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "deductionType=none with non-zero claimedDeductionEur €500 -> €0 valid, €0 disallowed, full refund €3,045 — deductionType=none ignores deduction amount"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "normal_wear"
+      },
+      "expected": {
+        "normalWearDeductionEur": 0,
+        "validDeductionEur": 0,
+        "disallowedDeductionEur": 0,
+        "refundTotalEur": 304500
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Normal wear €0.00 claimed -> €0 disallowed, €0 valid, full refund €3,045 — 0 claimed normal wear -> 0 disallowed"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "10000.00",
+        "deductionType": "normal_wear"
+      },
+      "expected": {
+        "normalWearDeductionEur": 0,
+        "validDeductionEur": 0,
+        "disallowedDeductionEur": 1000000,
+        "refundTotalEur": 304500
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Normal wear €10,000 claimed (exceeds deposit) -> entire €10,000 disallowed, refund preserved €3,045 — 100% of normal-wear claim disallowed; refund €3,045"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "0.00",
+        "yearsHeld": "5.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "grossInterestEur": 0,
+        "kestTaxEur": 0,
+        "netInterestEur": 0,
+        "refundTotalEur": 300000
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Zero interest rate (0.00%) -> €0 gross, €0 KESt, €0 net, refund €3,000 — 0% rate -> €0 interest"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "3.00",
+        "yearsHeld": "0.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "grossInterestEur": 0,
+        "kestTaxEur": 0,
+        "netInterestEur": 0,
+        "refundTotalEur": 300000
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Zero years held (0.00) -> €0 gross, €0 KESt, €0 net, refund €3,000 — 0 years -> €0 interest"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "0.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "3.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "typicalDepositEur": 300000,
+        "maxDepositCapEur": 600000,
+        "depositMonthsBps": 0,
+        "unlawfulExcessEur": 0,
+        "exceedsOghCap": false,
+        "grossInterestEur": 0,
+        "kestTaxEur": 0,
+        "netInterestEur": 0,
+        "refundTotalEur": 0
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Zero deposit (€0.00) -> 0 BMM, €0 interest, €0 refund — €0 deposit -> €0 everything"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "0.50",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "grossInterestEur": 3000,
+        "kestTaxEur": 750,
+        "netInterestEur": 2250,
+        "refundTotalEur": 302250
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Fractional holding 0.50 yr (6 months): €3,000 @ 2.00% x 0.50 -> €30 gross, €7.50 KESt, €22.50 net, €3,022.50 refund — 3000*2%*0.5=30; 30*0.75=22.50; 3000+22.50=3022.50"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "850.00",
+        "depositEur": "2500.00",
+        "annualInterestRatePct": "1.75",
+        "yearsHeld": "2.50",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "typicalDepositEur": 255000,
+        "maxDepositCapEur": 510000,
+        "depositMonthsBps": 294,
+        "grossInterestEur": 10938,
+        "kestTaxEur": 2734,
+        "netInterestEur": 8204,
+        "refundTotalEur": 258204
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Fractional rate & tenure: €2,500 @ 1.75% x 2.50yr -> €109.38 gross, €27.34 KESt, €82.04 net, €2,582.04 refund — 2500*1.75%*2.5=109.375->109.38; 109.38*0.75=82.035->82.04; KESt=109.38-82.04=27.34"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "100.00",
+        "annualInterestRatePct": "0.01",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "grossInterestEur": 1,
+        "kestTaxEur": 0,
+        "netInterestEur": 1,
+        "refundTotalEur": 10001
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "KESt HALF_UP odd cent: €100 @ 0.01% x 1yr -> €0.01 gross, €0.01 net (0.75c->1c), €0.00 KESt — 100*0.01%*1=0.01; 0.01*0.75=0.0075->0.01; KESt=0"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "100.00",
+        "annualInterestRatePct": "0.02",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "grossInterestEur": 2,
+        "kestTaxEur": 0,
+        "netInterestEur": 2,
+        "refundTotalEur": 10002
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "KESt HALF_UP exact half-cent: €100 @ 0.02% x 1yr -> €0.02 gross, €0.02 net (1.5c->2c), €0.00 KESt — 100*0.02%*1=0.02; 0.02*0.75=0.015->0.02 HALF_UP; KESt=0"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "100.00",
+        "annualInterestRatePct": "0.03",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "grossInterestEur": 3,
+        "kestTaxEur": 1,
+        "netInterestEur": 2,
+        "refundTotalEur": 10002
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "KESt HALF_UP quarter-cent: €100 @ 0.03% x 1yr -> €0.03 gross, €0.02 net (2.25c->2c), €0.01 KESt — 100*0.03%*1=0.03; 0.03*0.75=0.0225->0.02; KESt=0.01"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "100.00",
+        "annualInterestRatePct": "0.04",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "grossInterestEur": 4,
+        "kestTaxEur": 1,
+        "netInterestEur": 3,
+        "refundTotalEur": 10003
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "KESt exact 4 cents: €100 @ 0.04% x 1yr -> €0.04 gross, €0.03 net, €0.01 KESt — 100*0.04%*1=0.04; 0.04*0.75=0.03; KESt=0.01"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "742.50",
+        "depositEur": "2227.50",
+        "annualInterestRatePct": "1.25",
+        "yearsHeld": "5.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "typicalDepositEur": 222750,
+        "maxDepositCapEur": 445500,
+        "depositMonthsBps": 300,
+        "unlawfulExcessEur": 0,
+        "exceedsOghCap": false,
+        "grossInterestEur": 13922,
+        "kestTaxEur": 3480,
+        "netInterestEur": 10442,
+        "refundTotalEur": 233192
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Vienna typical Altbau €742.50 rent, €2,227.50 deposit (3.00 BMM) @ 1.25% x 5yr — 2227.50*1.25%*5=139.21875->139.22; 139.22*0.75=104.415->104.42; KESt=34.80; refund=2331.92"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "900.00",
+        "depositEur": "3600.00",
+        "annualInterestRatePct": "3.50",
+        "yearsHeld": "10.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "typicalDepositEur": 270000,
+        "maxDepositCapEur": 540000,
+        "depositMonthsBps": 400,
+        "unlawfulExcessEur": 0,
+        "exceedsOghCap": false,
+        "grossInterestEur": 126000,
+        "kestTaxEur": 31500,
+        "netInterestEur": 94500,
+        "refundTotalEur": 454500
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "High-rate savings 3.50% x 10yr on €3,600 deposit (€900 rent, 4.00 BMM) — 3600*3.5%*10=1260 gross; 945 net; 315 KESt; 3600+945=4545"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "800.00",
+        "depositEur": "2400.00",
+        "annualInterestRatePct": "0.25",
+        "yearsHeld": "3.25",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "typicalDepositEur": 240000,
+        "maxDepositCapEur": 480000,
+        "depositMonthsBps": 300,
+        "grossInterestEur": 1950,
+        "kestTaxEur": 487,
+        "netInterestEur": 1463,
+        "refundTotalEur": 241463
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Low savings rate 0.25% x 3.25yr on €2,400 deposit (€800 rent) — 2400*0.25%*3.25=19.50; 19.50*0.75=14.625->14.63; KESt=4.87; refund=2414.63"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "7500.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "2.00",
+        "claimedDeductionEur": "500.00",
+        "deductionType": "beyond_normal_wear"
+      },
+      "expected": {
+        "maxDepositCapEur": 600000,
+        "depositMonthsBps": 750,
+        "unlawfulExcessEur": 150000,
+        "exceedsOghCap": true,
+        "grossInterestEur": 30000,
+        "kestTaxEur": 7500,
+        "netInterestEur": 22500,
+        "validDeductionEur": 50000,
+        "disallowedDeductionEur": 0,
+        "refundTotalEur": 722500
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "Combined excess cap + valid damage: €1,000 rent, €7,500 deposit @ 2% x 2yr, €500 damage — excess=1500; 7500*2%*2=300 gross, 225 net; 7500+225-500=7225"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "0.01",
+        "depositEur": "0.06",
+        "annualInterestRatePct": "0.00",
+        "yearsHeld": "0.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "typicalDepositEur": 3,
+        "maxDepositCapEur": 6,
+        "depositMonthsBps": 600,
+        "unlawfulExcessEur": 0,
+        "exceedsOghCap": false,
+        "refundTotalEur": 6
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "MIN BOUNDARY rent €0.01, deposit €0.06 (exact 6x) -> €0 excess — 6*0.01=0.06 -> €0 excess"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "50000.00",
+        "depositEur": "300000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "typicalDepositEur": 15000000,
+        "maxDepositCapEur": 30000000,
+        "depositMonthsBps": 600,
+        "unlawfulExcessEur": 0,
+        "exceedsOghCap": false,
+        "grossInterestEur": 600000,
+        "kestTaxEur": 150000,
+        "netInterestEur": 450000,
+        "refundTotalEur": 30450000
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "MAX BOUNDARY rent €50,000, deposit €300,000 (exact 6x) @ 2.00% x 1yr — 6*50k=300k; 300k*2%=6000 gross, 4500 net, 304500 refund"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "1000.00",
+        "annualInterestRatePct": "20.00",
+        "yearsHeld": "50.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "grossInterestEur": 1000000,
+        "kestTaxEur": 250000,
+        "netInterestEur": 750000,
+        "refundTotalEur": 850000
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "MAX BOUNDARY 20% rate x 50yr on €1,000 deposit -> €10,000 gross, €7,500 net, €8,500 refund — 1000*20%*50=10000 gross; 7500 net; 1000+7500=8500"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-01-01",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "maxDepositCapEur": 600000,
+        "netInterestEur": 4500,
+        "normalWearDeductionEur": 0,
+        "refundTotalEur": 304500
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "WINDOW START 2026-01-01: Default €1,000 rent, €3,000 deposit @ 2% x 1yr — Effective start date 2026-01-01 active"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "at-mrg-16b-kaution-2026",
+      "input": {
+        "grossMonthlyRentEur": "1000.00",
+        "depositEur": "3000.00",
+        "annualInterestRatePct": "2.00",
+        "yearsHeld": "1.00",
+        "claimedDeductionEur": "0.00",
+        "deductionType": "none"
+      },
+      "expected": {
+        "maxDepositCapEur": 600000,
+        "netInterestEur": 4500,
+        "normalWearDeductionEur": 0,
+        "refundTotalEur": 304500
+      },
+      "sourceRefs": [
+        "https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html"
+      ],
+      "derivation": [
+        "WINDOW END 2026-12-31: Default €1,000 rent, €3,000 deposit @ 2% x 1yr — Effective end date 2026-12-31 active"
+      ]
+    }
+  ]
+}

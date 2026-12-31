@@ -1,357 +1,224 @@
 <!doctype html>
-<html lang="en" data-region="AT">
+<html lang="de" data-region="AT">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Austria tenancy audit &amp; calculator: 3–6 month Kaution rules (§ 16b MRG), Bestellerprinzip (§ 17a MakG), and MRG Richtwertmiete / Betriebskosten (§§ 16, 21 MRG). 100% local &amp; offline.">
+  <meta name="theme-color" content="#b91c1c">
+  <meta name="description" content="Calculate Austria residential rental deposit (Mietkaution, MRG § 16b) offline: OGH 6× gross monthly rent cap, mandatory interest-bearing escrow accrual less 25% KESt, and €0 normal-wear deduction guard.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="AT Rent Kaution &amp; MRG">
-  <meta property="og:description" content="Austria tenancy checklist: 3–6 month Kaution rules, Bestellerprinzip (landlord pays broker), and MRG Richtwertmiete / Betriebskosten audit.">
-  <title>AT Rent Kaution &amp; MRG</title>
+  <meta property="og:title" content="Mietkaution &amp; MRG § 16b Rechner (Österreich 2026)">
+  <meta property="og:description" content="Offline calculator for Austria MRG § 16b rental deposits: 6× OGH cap, savings interest net of 25% KESt, and normal-wear deduction guard.">
+  <title>Mietkaution &amp; MRG § 16b Rechner (Österreich 2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main class="no-print">
-    <header class="app-header">
+  <a class="skip-link" href="#main" data-text="skipToMain">Zum Rechner springen</a>
+  <main id="main">
+    <header class="topbar">
       <div class="brand">
-        <div class="brand-title-row">
+        <div class="title-row">
           <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5.5v-6h-5v6H4a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6.5 11.5L12 7l5.5 4.5V17h-3.5v-3.5h-4V17H6.5z" fill="none"></path>
           </svg>
-          <strong data-text="appTitle">AT Rent Kaution &amp; MRG</strong>
-          <span class="region-pill" dir="ltr">AT</span>
+          <strong data-text="appName">Mietkaution AT 2026</strong>
         </div>
-        <small class="meta-ver" dir="ltr"><span id="version"></span> · Beta <span class="byline">by TaiOne</span></small>
+        <span class="sub" data-text="appSub">MRG § 16b · OGH 6× Obergrenze · Zinsen abzgl. 25 % KESt · 0 € normale Abnutzung</span>
       </div>
-      <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      <div class="top-actions">
+        <label class="sr-only" for="langSelect" data-text="langLabel">Sprache</label>
+        <select id="langSelect" class="lang-select" aria-label="Sprache">
+          <option value="de" selected>DE</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="at-miet-kaution-offline.html" data-text="offlineSave" data-title="offlineTitle">Offline-Version</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Über</button>
+      </div>
     </header>
 
-    <aside id="lawReviewBanner" class="review-banner" role="status" hidden>
-      <svg class="inline-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v5M12 16.5h.01" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      <span data-text="reviewDueBanner"></span>
-    </aside>
-
-    <div id="mobileVerdictStrip" class="mobile-strip" aria-live="polite">
-      <div class="strip-left">
-        <span class="strip-label" data-text="kpiGrossRent">Gross Monthly Rent</span>
-        <strong id="stripGross" class="num" dir="ltr">0,00 €</strong>
-      </div>
-      <div class="strip-right">
-        <span id="stripKaution" class="strip-bmm num" dir="ltr">0.00 BMM</span>
-        <span id="stripStatus" class="status-pill is-ok" data-text="statusOk">Compliant</span>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">MRG § 16b (AT 2026): OGH-Obergrenze 6 Bruttomonatsmieten · Pflichtveranlagung (25 % KESt) · 0 € Abzug bei gewöhnlicher Abnutzung</span>
     </div>
 
-    <nav class="tabs" role="tablist" aria-label="Audit Sections">
-      <button id="tabKaution" type="button" role="tab" aria-selected="true" aria-controls="panelKaution" data-text="tabKaution">Deposit &amp; Broker</button>
-      <button id="tabMrg" type="button" role="tab" aria-selected="false" aria-controls="panelMrg" data-text="tabMrg">MRG &amp; Operating</button>
-      <button id="tabReport" type="button" role="tab" aria-selected="false" aria-controls="panelReport" data-text="tabReport">Audit &amp; Report</button>
-    </nav>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-    <div class="workspace">
-      <div class="left-col">
-        <section id="panelKaution" class="panel is-active" aria-labelledby="tabKaution">
-          <div class="card">
-            <div class="card-head">
-              <h1 class="card-title" data-text="secRentKaution">1. Rent &amp; Kaution (§ 16b MRG)</h1>
-              <span class="region-note" data-text="regionTag">Austria Only</span>
-            </div>
+    <section class="mobile-summary-strip" aria-label="Kaution Summary">
+      <div class="ms-item"><span data-text="msRefund">Rückzahlung</span><strong id="msRefundVal">3.045,00 €</strong></div>
+      <div class="ms-item"><span data-text="msCap">6× OGH-Limit</span><strong id="msCapVal">6.000,00 €</strong></div>
+      <div class="ms-item"><span data-text="msNetInterest">Nettozinsen</span><strong id="msNetInterestVal">45,00 €</strong></div>
+    </section>
 
-            <div class="grid-2">
-              <label class="field">
-                <span data-text="netRentLabel">Net Rent (Hauptmietzins, €)</span>
-                <input id="netRentEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="320,00">
-              </label>
-              <label class="field">
-                <span data-text="bkLabel">Operating Costs (BK Netto, €)</span>
-                <input id="bkEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="165,00">
-              </label>
-              <label class="field">
-                <span data-text="kautionDemandedLabel">Demanded Kaution (€)</span>
-                <input id="kautionDemandedEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="1500,00">
-              </label>
-              <div class="field">
-                <span class="field-lbl" data-text="vatRateLabel">Residential VAT</span>
-                <div class="seg-group" role="group" aria-label="Residential VAT">
-                  <button id="vat10Btn" type="button" class="seg-btn" aria-pressed="true" data-text="vat10">10% Standard</button>
-                  <button id="vat0Btn" type="button" class="seg-btn" aria-pressed="false" data-text="vat0">0% Small Landlord</button>
-                </div>
-              </div>
-            </div>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Miete, Kaution, Zinsen &amp; Abzüge (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Zurücksetzen</button>
+        </div>
 
-            <label class="check-row">
-              <input id="hasSeparateAccount" type="checkbox" checked>
-              <span data-text="separateAccountLabel">Interest-bearing separate escrow (§ 16b MRG)</span>
-            </label>
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="standard3m" data-text="presetStandard">Standard 3 BMM (2 %)</button>
+          <button type="button" class="chip" data-preset="excessCap" data-text="presetExcess">Überhöht 8.000 €</button>
+          <button type="button" class="chip" data-preset="normalWear" data-text="presetNormalWear">Normale Abnutzung</button>
+          <button type="button" class="chip" data-preset="validDamage" data-text="presetValidDamage">Schaden 600 €</button>
+        </div>
 
-            <details class="sub-details">
-              <summary data-text="extraRentDetails">Optional: Heating / Hot Water (20% VAT)</summary>
-              <div class="grid-1">
-                <label class="field">
-                  <span data-text="heatingLabel">Heating / Hot Water (Netto, €)</span>
-                  <input id="heatingEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0,00">
-                </label>
-              </div>
-            </details>
+        <div class="fields-grid">
+          <div class="field">
+            <label for="grossMonthlyRentEur" data-text="lblGrossRent">Bruttomonatsmiete (€)</label>
+            <input id="grossMonthlyRentEur" name="grossMonthlyRentEur" type="text" inputmode="decimal" autocomplete="off" value="1000.00">
+            <small class="hint" data-text="hintGrossRent">Gesamtmiete inkl. Betriebskosten &amp; USt (0,01–50.000 €, ohne Tausenderpunkt). Basis für das 6× OGH-Limit.</small>
           </div>
-
-          <div class="card">
-            <h2 class="card-subtitle" data-text="secBroker">2. Bestellerprinzip (§ 17a MakG)</h2>
-            <div class="grid-2">
-              <div class="field span-2">
-                <span class="field-lbl" data-text="whoOrderedLabel">Who engaged the broker first?</span>
-                <div class="seg-group" role="group" aria-label="Broker client">
-                  <button id="orderLandlordBtn" type="button" class="seg-btn" aria-pressed="true" data-text="orderedLandlord">Landlord / Listing</button>
-                  <button id="orderTenantBtn" type="button" class="seg-btn" aria-pressed="false" data-text="orderedTenant">Tenant search mandate</button>
-                </div>
-              </div>
-              <label class="field">
-                <span data-text="brokerDemandedLabel">Broker Fee Charged to Tenant (€)</span>
-                <input id="brokerDemandedEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0,00">
-              </label>
-              <div class="field">
-                <span class="field-lbl" data-text="leaseTermLabel">Lease Term (IMV § 20 Cap)</span>
-                <div class="seg-group" role="group" aria-label="Lease term cap">
-                  <button id="termUpTo3yBtn" type="button" class="seg-btn" aria-pressed="true" data-text="termUpTo3y">≤ 3 yrs (1 mo.)</button>
-                  <button id="termOver3yBtn" type="button" class="seg-btn" aria-pressed="false" data-text="termOver3y">&gt; 3 yrs (2 mo.)</button>
-                </div>
-              </div>
-            </div>
-            <div class="check-stack">
-              <label class="check-row">
-                <input id="wasAdvertised" type="checkbox" checked>
-                <span data-text="wasAdvertisedLabel">Property was publicly or privately advertised</span>
-              </label>
-              <label class="check-row">
-                <input id="economicTie" type="checkbox">
-                <span data-text="economicTieLabel">Broker &amp; landlord economically linked</span>
-              </label>
-            </div>
+          <div class="field">
+            <label for="depositEur" data-text="lblDeposit">Kaution (€)</label>
+            <input id="depositEur" name="depositEur" type="text" inputmode="decimal" autocomplete="off" value="3000.00">
+            <small class="hint" data-text="hintDeposit">Geforderte oder hinterlegte Kaution (0–300.000 €). Üblich sind 3 BMM; OGH-Obergrenze liegt bei 6 BMM.</small>
           </div>
-        </section>
-
-        <section id="panelMrg" class="panel" aria-labelledby="tabMrg">
-          <div class="card">
-            <h2 class="card-subtitle" data-text="secMrg">3. MRG Richtwert &amp; Operating Costs</h2>
-            <div class="grid-2">
-              <div class="field span-2">
-                <span class="field-lbl" data-text="mrgScopeLabel">MRG Application Scope</span>
-                <div class="seg-group" role="group" aria-label="MRG Scope">
-                  <button id="scopeVollBtn" type="button" class="seg-btn" aria-pressed="true" data-text="scopeVoll">Full MRG (Altbau &lt; 1945)</button>
-                  <button id="scopeTeilBtn" type="button" class="seg-btn" aria-pressed="false" data-text="scopeTeil">Partial / Free Rent (Neubau)</button>
-                </div>
-              </div>
-              <label class="field">
-                <span data-text="bundeslandLabel">Federal State (Bundesland)</span>
-                <select id="bundesland">
-                  <option value="W">Wien</option>
-                  <option value="B">Burgenland</option>
-                  <option value="K">Kärnten</option>
-                  <option value="NOE">Niederösterreich</option>
-                  <option value="OOE">Oberösterreich</option>
-                  <option value="S">Salzburg</option>
-                  <option value="ST">Steiermark</option>
-                  <option value="T">Tirol</option>
-                  <option value="V">Vorarlberg</option>
-                </select>
-              </label>
-              <label class="field">
-                <span data-text="periodLabel">Richtwert Period (5. MILG)</span>
-                <select id="richtwertPeriod">
-                  <option value="2026_04" data-text="period2026">From 01.04.2026 (1% Cap)</option>
-                  <option value="2023_04" data-text="period2023">01.04.2023 – 31.03.2026</option>
-                </select>
-              </label>
-              <label class="field">
-                <span data-text="areaSqmLabel">Usable Area (Nutzfläche, m²)</span>
-                <input id="areaSqm" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="65">
-              </label>
-              <div class="field check-align">
-                <label class="check-row">
-                  <input id="isFixedTerm" type="checkbox" checked>
-                  <span data-text="fixedTermDiscountLabel">Fixed-term lease (−25% § 16 Abs 7 MRG)</span>
-                </label>
-              </div>
-            </div>
-
-            <details class="sub-details">
-              <summary data-text="extraMrgDetails">Optional: Adjustments &amp; § 21 MRG BK Audit</summary>
-              <div class="grid-2">
-                <label class="field">
-                  <span data-text="adjLabel">Location / Feature Adj. (€/m²)</span>
-                  <input id="adjEurPerSqm" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="0,00">
-                </label>
-                <label class="field">
-                  <span data-text="bkYearLabel">BK Billing Year</span>
-                  <input id="bkYear" type="number" min="2018" max="2035" step="1" size="1" dir="ltr" value="2025">
-                </label>
-                <label class="field">
-                  <span data-text="bkBilledLabel">Billed Annual BK (€)</span>
-                  <input id="bkBilledEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="1980,00">
-                </label>
-                <label class="field">
-                  <span data-text="bkPrepaidLabel">Prepaid Annual BK (€)</span>
-                  <input id="bkPrepaidEur" type="text" inputmode="decimal" autocomplete="off" size="1" dir="ltr" value="1980,00">
-                </label>
-              </div>
-            </details>
+          <div class="field">
+            <label for="annualInterestRatePct" data-text="lblInterestRate">Sparzinssatz p. a. (%)</label>
+            <input id="annualInterestRatePct" name="annualInterestRatePct" type="text" inputmode="decimal" autocomplete="off" value="2.00">
+            <small class="hint" data-text="hintInterestRate">Jährlicher Habenzinssatz am getrennten Kautionskonto nach § 16b MRG (0,00–20,00 %).</small>
           </div>
-        </section>
-      </div>
-
-      <div class="right-col">
-        <section id="panelReport" class="panel report-panel" aria-labelledby="tabReport">
-          <div class="card hero-card" aria-live="polite">
-            <div class="hero-head">
-              <h2 class="card-subtitle" data-text="verdictTitle">Tenancy Audit Result</h2>
-              <span id="verdictBadge" class="status-pill is-ok" data-text="statusOk">Compliant</span>
-            </div>
-
-            <div class="kpi-grid">
-              <div class="kpi-cell">
-                <span class="kpi-lbl" data-text="kpiGrossRent">Gross Monthly Rent</span>
-                <strong id="kpiGrossVal" class="num" dir="ltr">0,00 €</strong>
-              </div>
-              <div class="kpi-cell">
-                <span class="kpi-lbl" data-text="kpiKaution">Kaution Ratio</span>
-                <strong id="kpiKautionVal" class="num" dir="ltr">0.00 BMM</strong>
-              </div>
-              <div class="kpi-cell">
-                <span class="kpi-lbl" data-text="kpiBroker">Legal Broker Max</span>
-                <strong id="kpiBrokerVal" class="num" dir="ltr">0,00 €</strong>
-              </div>
-              <div class="kpi-cell">
-                <span class="kpi-lbl" data-text="kpiRichtwert">Richtwert Limit</span>
-                <strong id="kpiRichtwertVal" class="num" dir="ltr">0,00 €</strong>
-              </div>
-            </div>
-
-            <ul class="audit-lines">
-              <li id="auditKautionRow" class="audit-row is-ok">
-                <span class="audit-dot" aria-hidden="true"></span>
-                <span id="auditKautionText"></span>
-              </li>
-              <li id="auditBrokerRow" class="audit-row is-ok">
-                <span class="audit-dot" aria-hidden="true"></span>
-                <span id="auditBrokerText"></span>
-              </li>
-              <li id="auditMrgRow" class="audit-row is-ok">
-                <span class="audit-dot" aria-hidden="true"></span>
-                <span id="auditMrgText"></span>
-              </li>
-              <li id="auditBkRow" class="audit-row is-muted">
-                <span class="audit-dot" aria-hidden="true"></span>
-                <span id="auditBkText"></span>
-              </li>
-            </ul>
-
-            <div class="action-bar">
-              <button id="loadSampleBtn" type="button" class="btn-primary" data-text="loadSampleBtn">Load Violation Sample</button>
-              <button id="printBtn" type="button" class="btn-secondary" data-text="printBtn">Print A4 Audit</button>
-              <button id="csvBtn" type="button" class="btn-ghost" data-text="csvBtn">Export CSV</button>
-              <button id="resetBtn" type="button" class="btn-ghost-danger" data-text="resetBtn">Reset</button>
-            </div>
+          <div class="field">
+            <label for="yearsHeld" data-text="lblYearsHeld">Veranlagungsdauer (Jahre)</label>
+            <input id="yearsHeld" name="yearsHeld" type="text" inputmode="decimal" autocomplete="off" value="1.00">
+            <small class="hint" data-text="hintYearsHeld">Miet- bzw. Anlagedauer der Kaution in Jahren (0,00–50,00, z. B. 1.00 oder 2.50).</small>
           </div>
-
-          <div class="card checklist-card">
-            <div class="hero-head">
-              <h2 class="card-subtitle" data-text="checklistTitle">6-Point Tenancy Checklist</h2>
-              <span id="checklistScore" class="score-pill num" dir="ltr">0 / 6</span>
-            </div>
-            <div class="check-stack">
-              <label class="check-row"><input id="chkDepositReceipt" type="checkbox"><span data-text="chkDepositReceipt"></span></label>
-              <label class="check-row"><input id="chkMoveInPhotos" type="checkbox"><span data-text="chkMoveInPhotos"></span></label>
-              <label class="check-row"><input id="chkBrokerDoc" type="checkbox"><span data-text="chkBrokerDoc"></span></label>
-              <label class="check-row"><input id="chkEnergyCert" type="checkbox"><span data-text="chkEnergyCert"></span></label>
-              <label class="check-row"><input id="chkWrittenFixedTerm" type="checkbox"><span data-text="chkWrittenFixedTerm"></span></label>
-              <label class="check-row"><input id="chkBkReceipts" type="checkbox"><span data-text="chkBkReceipts"></span></label>
-            </div>
+          <div class="field field-wide">
+            <label for="deductionType" data-text="lblDeductionType">Art des Abzugs</label>
+            <select id="deductionType" name="deductionType">
+              <option value="none" data-text="dedNone" selected>Kein Abzug</option>
+              <option value="normal_wear" data-text="dedNormalWear">Gewöhnliche Abnutzung</option>
+              <option value="beyond_normal_wear" data-text="dedBeyondWear">Übermäßiger Schaden</option>
+            </select>
+            <small class="hint" data-text="hintDeductionType">Gewöhnliche Abnutzung (z. B. Ausmalen, normale Spuren) = 0 € abzugsfähig (§ 1109 ABGB / OGH). Nur nachgewiesene Schäden oder Mietrückstände sind abziehbar.</small>
           </div>
+          <div class="field field-wide">
+            <label for="claimedDeductionEur" data-text="lblClaimedDeduction">Geforderter Abzug (€)</label>
+            <input id="claimedDeductionEur" name="claimedDeductionEur" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintClaimedDeduction">Vom Vermieter bei Auszug geltend gemachter Einbehalt (0–300.000 €).</small>
+          </div>
+        </div>
 
-          <p class="disclaimer" data-text="disclaimer"></p>
-        </section>
-      </div>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">In diesem Browser speichern</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Gespeicherte Daten löschen</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Löschen bestätigen?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Abbrechen</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Kautionsprüfung &amp; Rückzahlung</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Kopieren</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">CSV-Export</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Teilen</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">A4 drucken</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiRefund">Geschätzte Rückzahlung</span>
+            <strong id="kpiRefundVal" class="kpi-value">3.045,00 €</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiCap">OGH-Obergrenze (6× BMM)</span>
+            <strong id="kpiCapVal" class="kpi-value">6.000,00 €</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiNetInterest">Nettozinsen (nach 25 % KESt)</span>
+            <strong id="kpiNetInterestVal" class="kpi-value">45,00 €</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiExcess">Unzulässiger Überhang</span>
+            <strong id="kpiExcessVal" class="kpi-value">0,00 €</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Gesetzliche Berechnung (§ 16b MRG / OGH)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowRatio">Kautionsfaktor (BMM)</dt><dd id="rowRatioVal">—</dd></div>
+            <div><dt data-text="rowTypical3m">Marktübliche Kaution (3× BMM)</dt><dd id="rowTypical3mVal">—</dd></div>
+            <div><dt data-text="rowMaxCap6m">OGH-Obergrenze (6× BMM)</dt><dd id="rowMaxCap6mVal">—</dd></div>
+            <div><dt data-text="rowCapStatus">Prüfung 6× OGH-Limit</dt><dd id="rowCapStatusVal">—</dd></div>
+            <div><dt data-text="rowExcess">Unzulässiger Betrag über 6× Limit</dt><dd id="rowExcessVal">—</dd></div>
+            <div><dt data-text="rowGrossInterest">Bruttozinsen (§ 16b MRG)</dt><dd id="rowGrossInterestVal">—</dd></div>
+            <div><dt data-text="rowKest">Abzug 25 % KESt (Sparzinsen)</dt><dd id="rowKestVal">—</dd></div>
+            <div><dt data-text="rowNetInterest">Nettozinsen für Mieter:in</dt><dd id="rowNetInterestVal">—</dd></div>
+            <div><dt data-text="rowNormalWear">Gesetzl. Abzug gewöhnliche Abnutzung</dt><dd id="rowNormalWearVal">—</dd></div>
+            <div><dt data-text="rowDisallowed">Unzulässiger Abzug (zurückzuweisen)</dt><dd id="rowDisallowedVal">—</dd></div>
+            <div><dt data-text="rowValidDeduction">Zulässiger Schadensabzug</dt><dd id="rowValidDeductionVal">—</dd></div>
+            <div><dt data-text="rowRefundTotal">Auszahlungsbetrag gesamt</dt><dd id="rowRefundTotalVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Zwischenablage blockiert — Text unten markieren und kopieren:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Schließen</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
     </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Rechtsgrundlagen (AT 2026) &amp; Hinweise</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.oesterreich.gv.at/themen/bauen_und_wohnen/wohnen/3/Seite.210231.html" target="_blank" rel="noopener noreferrer">Österreich.gv.at — Kaution bei Mietverträgen (§ 16b MRG: Veranlagung, Verzinsung, Rückzahlung)</a></li>
+        <li><a href="https://www.arbeiterkammer.at/beratung/konsument/bauenundwohnen/miete/Kaution.html" target="_blank" rel="noopener noreferrer">Arbeiterkammer Österreich — Mietkaution (OGH-Obergrenze 6 BMM &amp; gewöhnliche Abnutzung)</a></li>
+      </ul>
+    </section>
   </main>
 
-  <section id="printSheet" class="print-only" aria-hidden="true">
-    <div class="print-header">
-      <h1 data-text="printTitle">Austria Tenancy Audit Report</h1>
-      <p data-text="printMeta"></p>
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Über</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Schließen</button>
     </div>
-    <table class="print-table">
-      <tbody id="printTableBody"></tbody>
-    </table>
-    <div class="print-checks">
-      <h2 data-text="checklistTitle">Checklist</h2>
-      <ul id="printChecklist"></ul>
-    </div>
-    <p class="print-disclaimer" data-text="disclaimer"></p>
-  </section>
-
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-    <div class="lang-row">
-      <label for="language" data-text="language">Language</label>
-      <select id="language" aria-label="Language"></select>
-    </div>
-    <button id="share" type="button" data-text="share">Share</button>
-    <section class="help-law">
-      <h3 data-text="helpLawTitle">Legal Basis &amp; Disclaimer (Austria)</h3>
-      <p data-text="disclaimer"></p>
-      <p id="lawMetaLine" class="law-meta-line" dir="ltr"></p>
-    </section>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>at-mrg-16b-kaution-2026</code> · <span id="activeVersion">v002</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="at-miet-kaution.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Automatische Online-Updates</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Nach Updates suchen</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=at-miet-kaution&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undoBtn">Undo</button>
-  </div>
 </body>
 </html>

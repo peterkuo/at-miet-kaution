@@ -1,0 +1,69 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "AT-EUR-KAUTION: Strict non-negative EUR amount parser (0.00..300000.00, 2 decimal places / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "grossMonthlyRentField": {
+      "kind": "field",
+      "basis": "Gross monthly rent (Bruttomonatsmiete) in EUR (0.01..50000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "depositField": {
+      "kind": "field",
+      "basis": "Deposit demanded or held in EUR (0.00..300000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "annualInterestRateField": {
+      "kind": "field",
+      "basis": "Annual savings interest rate (%) for § 16b MRG escrow (0.00..20.00, <=2dp)",
+      "regional": true
+    },
+    "yearsHeldField": {
+      "kind": "field",
+      "basis": "Years deposit held in separated interest-bearing escrow (0.00..50.00, <=2dp)",
+      "regional": true
+    },
+    "claimedDeductionField": {
+      "kind": "field",
+      "basis": "Landlord claimed deduction in EUR (0.00..300000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "deductionTypeField": {
+      "kind": "field",
+      "basis": "Deduction classification enum (none / normal_wear / beyond_normal_wear)",
+      "regional": true
+    },
+    "oghSixMonthCapCliff": {
+      "kind": "boundary",
+      "basis": "OGH 6-month gross rent cap on €1,000/mo rent: <=€6,000.00 lawful (€0 excess); €6,000.01 -> €0.01 unlawful excess",
+      "regional": true
+    },
+    "kestRoundingCliff": {
+      "kind": "boundary",
+      "basis": "25% KESt HALF_UP boundary at 2% x 1yr: €1.00->€0.02 gross->€0.02 net (1.5c); €1.50->€0.03 gross->€0.02 net (2.25c); €2.00->€0.04 gross->€0.03 net",
+      "regional": true
+    }
+  }
+}

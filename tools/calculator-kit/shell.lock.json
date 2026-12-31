@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "at-miet-kaution",
+  "defaultLang": "de",
+  "accent": "#b91c1c",
+  "accentSoft": "#fee2e2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "f3cf3e25c6fbf60f9fb2cec00d1a3cf11bc6f43900e7431fe5fa931c0d66c289",
+    "site.js": "3543cdba3388f2ae7cc67973d22619579c66814ba0148df6d7c54ab0dc69bbac",
+    "download.js": "5e41fd4f603fafc5dfdb0730ab1012934a9526bbcc456ceb675b89c3745eb8a9",
+    "style.css": "19d2729a9992a327ed725d5dfd57b1a81f7a55df66a04ccb7a7a72c7febe03db"
+  }
+}

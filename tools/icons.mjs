@@ -1,4 +1,4 @@
-// Custom Austrian tenancy roofline + shield/key icon for at-miet-kaution.
+// Austria Mietkaution (MRG § 16b) emblem icon generator (180, 192, 512 PNG)
 import { deflateSync, crc32 } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -7,38 +7,28 @@ function number(n) {
   b.writeUInt32BE(n);
   return b;
 }
-
 function chunk(type, data) {
   const input = Buffer.concat([Buffer.from(type), data]);
   return Buffer.concat([number(data.length), input, number(crc32(input))]);
 }
 
-function distToSegment(px, py, x1, y1, x2, y2) {
-  const dx = x2 - x1;
-  const dy = y2 - y1;
-  const lenSq = dx * dx + dy * dy;
-  if (lenSq === 0) return Math.hypot(px - x1, py - y1);
-  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lenSq));
-  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
-}
-
 mkdirSync('icons', { recursive: true });
 for (const n of [180, 192, 512]) {
   const data = Buffer.alloc((n * 3 + 1) * n);
-  const stroke = n * 0.042;
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
-      const nx = (x + 0.5) / n;
-      const ny = (y + 0.5) / n;
-      const roofL = distToSegment(nx, ny, 0.22, 0.48, 0.50, 0.24) < 0.045;
-      const roofR = distToSegment(nx, ny, 0.50, 0.24, 0.78, 0.48) < 0.045;
-      const wallL = distToSegment(nx, ny, 0.28, 0.44, 0.28, 0.75) < 0.042;
-      const wallR = distToSegment(nx, ny, 0.72, 0.44, 0.72, 0.75) < 0.042;
-      const base = distToSegment(nx, ny, 0.28, 0.75, 0.72, 0.75) < 0.042;
-      const keyRing = Math.abs(Math.hypot(nx - 0.50, ny - 0.53) - 0.075) < 0.028;
-      const keyStem = distToSegment(nx, ny, 0.50, 0.60, 0.50, 0.70) < 0.026;
-      const ink = roofL || roofR || wallL || wallR || base || keyRing || keyStem;
-      const color = ink ? 0xf5f3ec : 0x345747;
+      const nx = (x + 0.5) / n - 0.5;
+      const ny = (y + 0.5) / n - 0.5;
+      const adx = Math.abs(nx);
+      // Austrian crimson backdrop with clean ivory house silhouette
+      let color = 0xb91c1c;
+      // Subtle Austrian horizontal center band accent
+      if (Math.abs(ny) < 0.08 && adx > 0.36) color = 0xf6f4ef;
+      // Roof triangle + house body
+      const inRoof = ny >= -0.32 && ny <= -0.02 && adx <= (ny + 0.32) * 1.15;
+      const inBody = ny >= -0.02 && ny <= 0.30 && adx <= 0.26;
+      const inDoor = ny >= 0.10 && ny <= 0.30 && adx <= 0.08;
+      if ((inRoof || inBody) && !inDoor) color = 0xffffff;
       data.writeUIntBE(color, y * (n * 3 + 1) + 1 + x * 3, 3);
     }
   }
