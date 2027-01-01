@@ -94,7 +94,8 @@ const messages = {
     clearCorruptOnly: 'Nur Speicher löschen',
     resetInputsToo: 'Löschen & zurücksetzen',
     clearFailedNotice: 'Browser-Speicher konnte nicht gelöscht werden.',
-    retryClear: 'Erneut versuchen'
+    retryClear: 'Erneut versuchen',
+    shareApp: "Diese App teilen"
   },
   en: {
     title: 'AT Rent Kaution & MRG § 16b Calculator (Austria 2026)',
@@ -189,7 +190,8 @@ const messages = {
     clearCorruptOnly: 'Clear storage only',
     resetInputsToo: 'Clear & reset inputs',
     clearFailedNotice: 'Unable to clear browser storage.',
-    retryClear: 'Retry'
+    retryClear: 'Retry',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '奧地利租屋押金與 MRG § 16b 試算 (2026)',
@@ -284,7 +286,8 @@ const messages = {
     clearCorruptOnly: '僅清除儲存資料',
     resetInputsToo: '清除並重設欄位',
     clearFailedNotice: '無法清除瀏覽器儲存資料。',
-    retryClear: '重試'
+    retryClear: '重試',
+    shareApp: "分享這個 App"
   }
 };
 
